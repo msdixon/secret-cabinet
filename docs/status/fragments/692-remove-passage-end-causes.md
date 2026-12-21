@@ -1,0 +1,1 @@
+Removed the unused `PASSAGE_END_CAUSES` constant and its export from `src/pipeline.js`, and rewrote its comment to say where each `endedBy` value really comes from: runRound returns 'budget' or 'lull', and the /close route sets 'closed' ([#692](https://github.com/msdixon/secret-cabinet/issues/692), [PR #693](https://github.com/msdixon/secret-cabinet/pull/693)).
