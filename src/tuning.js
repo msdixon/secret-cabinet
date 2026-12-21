@@ -253,8 +253,13 @@ const CROWDED_WORDS_PER_VOICE = 220;
 // average, within trial-to-trial noise of the 90 result) rather than
 // tracking the lower number down — this specific lever has hit its ceiling.
 // Don't reach for a further reduction here expecting it to move the average;
-// the residual gap needs a different lever (#561) rather than more turns of
-// this same knob.
+// #561 settled the residual as calibration, not a regression: with the
+// anchor live, un-nudged turns on claude-sonnet-5 / 5-5 run ~120-135w
+// (phases 5-6), and phase 1's 88w came from a different model and prompt.
+// Don't derive this number from observed turn length either — it shapes the
+// turns it would be learned from, so the value would ratchet upward.
+// scripts/report-observed-length-tendency.js reports the observed room-wide
+// length against it instead, as an advisory drift signal.
 const TYPICAL_TURN_WORDS = 90;
 
 // #164: still well under the pre-#164 1500-token cap, but raised from an

@@ -97,3 +97,14 @@ Two things fall out of this table:
 | **Grand average** | **132w** |
 
 132w is below phase 4's 157w and in line with the 2026-09-30 same-harness control (~124w; `claude-sonnet-5-5` measured the same band). It is still ~1.5x phase 1's 88w, but that baseline came from a different model and prompt and was never validated as the right length; live convenes read fine. Numeric-anchor tuning is exhausted (phase 4), the tangent nudge is not the variable (phase 4), and the structural levers are in. Recommendation: treat ~130w as the realistic un-nudged floor for this model and stop chasing 88w. Re-run the harness after any model or prompt change instead.
+
+---
+
+## Phase 6 — decision: accept the floor, watch for drift (2026-12-21)
+
+Closes [#561](https://github.com/msdixon/secret-cabinet/issues/561) on phase 5's recommendation. **This is a decision record, not a new measurement:** the live harness couldn't run (the local API key returned 401), and nothing in this change touches the prompt, so the phase 5 figures stand as the current ones.
+
+- **~120–135w is the expected un-nudged floor** with `TYPICAL_TURN_WORDS = 90` live: 132w on `claude-sonnet-5` in phase 5, and 124w / 122w for `claude-sonnet-5` / `claude-sonnet-5-5` in the 2026-09-30 control. 88w is retired as a target.
+- **No number was widened.** Phase 4 already showed 60 and 90 landing within noise of each other.
+- **Learning the anchor from real sessions was considered and rejected.** The anchor shapes the turns it would be learned from and the model runs over it, so the learned value would climb on each pass.
+- **What is learned instead is the observed length.** `scripts/report-observed-length-tendency.js` now reports the room-wide mean and median against the anchor, from real sessions and without API spend. It is advisory. A mean well above ~1.5x the anchor is the cue to re-run `scripts/measure-unnudged-turn-length.js`.

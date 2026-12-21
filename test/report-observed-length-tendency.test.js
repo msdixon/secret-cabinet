@@ -12,8 +12,11 @@ const assert = require('node:assert/strict');
 const {
   collectObservedTurns,
   buildReport,
+  buildRoomSummary,
+  renderMarkdown,
   MIN_SAMPLE_TURNS,
 } = require('../scripts/report-observed-length-tendency.js');
+const { TYPICAL_TURN_WORDS } = require('../src/tuning.js');
 
 function beat(memberId, wordCount, overrides = {}) {
   return { memberId, text: Array(wordCount).fill('word').join(' '), ...overrides };
@@ -110,5 +113,44 @@ test('buildReport', async t => {
     const data = collectObservedTurns([session([{ beats }])]);
     const report = buildReport(data);
     assert.equal(report.rows[0].current, 'medium');
+  });
+});
+
+test('room-wide turn length (#561)', async t => {
+  await t.test('pools qualifying turns across members, excluding passed, failed and player-authored beats', () => {
+    const beats = [
+      beat('crowley', 10),
+      beat('yeats', 30),
+      beat('crowley', 999, { passed: true }),
+      beat('crowley', 999, { failed: true }),
+      beat('crowley', 999, { playerAuthored: true }),
+    ];
+    assert.deepEqual(collectObservedTurns([session([{ beats }])]).turnWords, [10, 30]);
+  });
+
+  await t.test('is null below MIN_SAMPLE_TURNS, and the rendered report says so', () => {
+    assert.equal(buildRoomSummary(Array(MIN_SAMPLE_TURNS - 1).fill(100)), null);
+    const markdown = renderMarkdown(buildReport(collectObservedTurns([])));
+    assert.match(markdown, /no room-wide figure yet/);
+  });
+
+  await t.test('reports mean, median and ratio to the anchor without mutating its input', () => {
+    // One long outlier, so the mean and median differ.
+    const words = [100 + 100 * MIN_SAMPLE_TURNS, ...Array(MIN_SAMPLE_TURNS - 1).fill(100)];
+    const before = [...words];
+    const room = buildRoomSummary(words);
+    assert.equal(room.turns, MIN_SAMPLE_TURNS);
+    assert.equal(room.mean, 200);
+    assert.equal(room.median, 100);
+    assert.equal(room.anchor, TYPICAL_TURN_WORDS);
+    assert.equal(room.meanToAnchor, 200 / TYPICAL_TURN_WORDS);
+    assert.deepEqual(words, before);
+  });
+
+  await t.test('renders the figure even when no single member clears the sample gate', () => {
+    const beats = Array.from({ length: MIN_SAMPLE_TURNS }, (_, i) => beat(`member-${i}`, 100));
+    const report = buildReport(collectObservedTurns([session([{ beats }])]));
+    assert.equal(report.rows.length, 0);
+    assert.match(renderMarkdown(report), /mean 100\.0w, median 100\.0w, against TYPICAL_TURN_WORDS = /);
   });
 });

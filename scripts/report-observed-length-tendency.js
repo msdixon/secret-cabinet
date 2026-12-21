@@ -38,7 +38,7 @@
 const fs = require('fs');
 const path = require('path');
 const { loadSessions } = require('./build-citation-manifest');
-const { LENGTH_TENDENCY_OVERRIDES } = require('../src/tuning');
+const { LENGTH_TENDENCY_OVERRIDES, TYPICAL_TURN_WORDS } = require('../src/tuning');
 
 const ROOT = path.join(__dirname, '..');
 const OUTPUT_FILE = path.join(ROOT, 'OBSERVED-LENGTH-TENDENCY.md');
@@ -76,6 +76,7 @@ function percentile(sortedValues, p) {
 // compute an average and apply the sample-size gate.
 function collectObservedTurns(sessions) {
   const perMember = new Map(); // memberId -> { turns, words }
+  const turnWords = []; // every qualifying spoken turn's word count, room-wide (#561)
   let sessionsScanned = 0;
   let sessionsWithBeats = 0;
 
@@ -90,14 +91,40 @@ function collectObservedTurns(sessions) {
         if (!beat.memberId || !beat.text) return;
         if (!perMember.has(beat.memberId)) perMember.set(beat.memberId, { turns: 0, words: 0 });
         const entry = perMember.get(beat.memberId);
+        const words = countWords(beat.text);
         entry.turns++;
-        entry.words += countWords(beat.text);
+        entry.words += words;
+        turnWords.push(words);
       });
     });
     if (sawBeats) sessionsWithBeats++;
   });
 
-  return { perMember, sessionsScanned, sessionsWithBeats };
+  return { perMember, turnWords, sessionsScanned, sessionsWithBeats };
+}
+
+// #561: room-wide observed turn length against TYPICAL_TURN_WORDS, the
+// speaker prompt's length anchor. This is the measurement half of the
+// learn-it-instead option, and it stays advisory on purpose. Deriving the
+// anchor itself from observed turn length would be circular: the anchor
+// shapes the turns it would be learned from, so a model that runs ~1.4x
+// over it (sonnet-5's measured un-nudged floor) would push the learned value up each
+// pass instead of settling. What this does learn is the room's actual floor
+// on the current model, from real sessions rather than the 3-case live
+// harness, so drift shows up without a credit-metered run. Gated by the
+// same MIN_SAMPLE_TURNS as the per-member rows; below it, null.
+function buildRoomSummary(turnWords) {
+  if (!turnWords || turnWords.length < MIN_SAMPLE_TURNS) return null;
+  const sorted = [...turnWords].sort((a, b) => a - b);
+  const mean = sorted.reduce((sum, w) => sum + w, 0) / sorted.length;
+  const median = percentile(sorted, 0.5);
+  return {
+    turns: sorted.length,
+    mean,
+    median,
+    anchor: TYPICAL_TURN_WORDS,
+    meanToAnchor: mean / TYPICAL_TURN_WORDS,
+  };
 }
 
 // Quartile-buckets only members who cleared MIN_SAMPLE_TURNS — same
@@ -130,6 +157,7 @@ function buildReport(data) {
 
   return {
     rows,
+    room: buildRoomSummary(data.turnWords),
     insufficientCount: insufficientCount.total,
     q1,
     q3,
@@ -155,6 +183,23 @@ function renderMarkdown(report) {
         'expected right after this script ships, not a bug.',
       ''
     );
+  }
+
+  lines.push('## Room-wide turn length vs. the prompt anchor (#561)', '');
+  if (report.room) {
+    const r = report.room;
+    lines.push(
+      `${r.turns} spoken turns: mean ${r.mean.toFixed(1)}w, median ${r.median.toFixed(1)}w, against ` +
+        `TYPICAL_TURN_WORDS = ${r.anchor} (mean is ${r.meanToAnchor.toFixed(2)}x the anchor).`,
+      '',
+      '_The anchor is not a cap. On claude-sonnet-5 / 5-5 the un-nudged floor measured ~120–135w with it live ' +
+        '(BREVITY-BASELINE-REPORT.md, phases 5–6), so roughly 1.3–1.5x is the expected calibration, not a ' +
+        'regression. A mean well above that is worth a live harness run. This pools every session on disk, ' +
+        'nudged turns and earlier models included, so it is a drift signal, not a like-for-like re-measurement._',
+      ''
+    );
+  } else {
+    lines.push(`_Fewer than ${MIN_SAMPLE_TURNS} spoken turns on disk; no room-wide figure yet._`, '');
   }
 
   if (report.rows.length) {
@@ -200,6 +245,6 @@ function main() {
   console.log(`\nWrote ${OUTPUT_FILE} (${sessions.length} sessions scanned, from ${sessionsDir}).`);
 }
 
-module.exports = { collectObservedTurns, buildReport, renderMarkdown, MIN_SAMPLE_TURNS };
+module.exports = { collectObservedTurns, buildReport, buildRoomSummary, renderMarkdown, MIN_SAMPLE_TURNS };
 
 if (require.main === module) main();
