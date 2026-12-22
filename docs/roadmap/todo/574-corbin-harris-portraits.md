@@ -1,0 +1,1 @@
+[#574](https://github.com/msdixon/secret-cabinet/issues/574) distinct portraits for Henry Corbin and Lady Frieda Harris — parked after the 2026-09-30 research pass, which found no freely usable photo that meets the sourcing standard for either; needs a wider archival-source search first

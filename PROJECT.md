@@ -58,6 +58,7 @@ Current Todo-status backlog (no ranking implied — pick next tranche with Rache
 <!-- TODO-FRAGMENTS:START -->
 - [#35](https://github.com/msdixon/secret-cabinet/issues/35) archival ingestion pipeline (35b — bulk OCR tooling), deferred; 35a hand-curated growth split out to [#316](https://github.com/msdixon/secret-cabinet/issues/316)
 - [#195](https://github.com/msdixon/secret-cabinet/issues/195) amnesia spike — rungs (b)/(c), deliberately deferred (see "Other open decisions" above); Todo on the board but not being actively picked up
+- [#574](https://github.com/msdixon/secret-cabinet/issues/574) distinct portraits for Henry Corbin and Lady Frieda Harris — parked after the 2026-09-30 research pass, which found no freely usable photo that meets the sourcing standard for either; needs a wider archival-source search first
 - [#623](https://github.com/msdixon/secret-cabinet/issues/623) starters on the empty stage — curated starters, Surprise me, and the on-stage sitting replay with its "convene your own variation" fork have shipped; remaining: choose and set the published `sitting` id in `prompts/library/starters.json`, and generated starters (deferred by design)
 - [#625](https://github.com/msdixon/secret-cabinet/issues/625) guest feedback both ways, opt-in "share this sitting", and a first-convene funnel
 <!-- TODO-FRAGMENTS:END -->
