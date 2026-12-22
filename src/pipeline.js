@@ -75,15 +75,12 @@ const { canOpenConfessional, buildConfessionalUserMessage, formatConfessionalBlo
 // live in tuning.js, alongside the rest of the pacing constants (imported
 // above) — see that file for values and rationale.
 
-// #244: a passage's stored `endedBy`. 'budget' — the breath budget ran out
-// (including the MAX_TOTAL_BEATS safety net, which should never actually
-// bind); 'lull' — the director explicitly judged the room winding down.
-// 'closed' isn't produced here at all: it's the outcome of the user
-// declining to continue *after* a lull, which #245's client-side "let it
-// end" action will be what actually sets it — this phase just keeps the
-// value out of runRound's own vocabulary so a future caller can't collide
-// with it.
-const PASSAGE_END_CAUSES = ['budget', 'lull', 'closed'];
+// #244: a passage's stored `endedBy`. runRound returns only 'budget' (the
+// breath budget ran out, including the MAX_TOTAL_BEATS safety net, which
+// should never actually bind) or 'lull' (the director explicitly judged the
+// room winding down). A third value, 'closed', is written afterwards by
+// POST /api/sessions/:id/close in src/routes/session.js (#245) when the user
+// chooses "let it end" after a lull — never by runRound itself.
 
 // Ties the director and per-speaker calls together into one round. Returns
 // { fullRoundText, speakerOrder } in the exact shape the caller already
@@ -936,7 +933,6 @@ module.exports = {
   BEAT_WORD_THRESHOLD,
   runRound,
   BREATH_BUDGET_WORDS,
-  PASSAGE_END_CAUSES,
   POOL_SLACK,
   WORDS_PER_BEAT_ESTIMATE,
   RECONSULT_BUDGET_FRACTION,
