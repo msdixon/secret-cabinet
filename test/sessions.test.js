@@ -14,6 +14,7 @@ const assert = require('node:assert/strict');
 
 const { loadPublicModule, assertIdsExistInIndexHtml } = require('./helpers/dom.js');
 const { labelOpensSegment } = require('../public/js/record.js');
+const { placeAnnotations } = require('../public/js/annotations.js');
 
 const FIXTURE = `
   <div id="sessions-overlay"></div>
@@ -101,12 +102,13 @@ function makeDeps(document, calls) {
       const el = document.createElement('div');
       el.className = 'transcript-entry';
       el.dataset.entryId = `e${document.querySelectorAll('.transcript-entry').length}`;
-      el.innerHTML = '<textarea class="annotation-input"></textarea>';
+      el.innerHTML = `<div class="speech-text">${text}</div><textarea class="annotation-input"></textarea>`;
       document.getElementById('transcript-content').appendChild(el);
     },
     // #354: the real rule, not a stand-in -- same reasoning as witness.test.js's
     // makeDeps.
     labelOpensSegment,
+    placeAnnotations,
   };
 }
 

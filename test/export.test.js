@@ -18,6 +18,7 @@ const assert = require('node:assert/strict');
 
 const { loadPublicModule, assertIdsExistInIndexHtml } = require('./helpers/dom.js');
 const record = require('../public/js/record.js');
+const { weaveAnnotations } = require('../public/js/annotations.js');
 
 const FIXTURE = `
   <div id="transcript-content"></div>
@@ -72,6 +73,7 @@ function boot(t, { core = makeCore(), bodyHtml = FIXTURE, fetchImpl } = {}) {
     // exportScholarly's own tests exercise is exactly this pair.
     recordCompleteness: record.recordCompleteness,
     recordCompletenessNote: record.recordCompletenessNote,
+    weaveAnnotations,
   });
   return loaded;
 }
@@ -149,6 +151,16 @@ test('buildAnnotatedTranscript', async t => {
 
     const out = Export.buildAnnotatedTranscript();
     assert.equal((out.match(/↳ note one/g) || []).length, 1);
+  });
+
+  await t.test('#699: puts a note under the turn it was written on, not the speaker’s first', t2 => {
+    const core = makeCore({ transcriptText: 'Crowley —\nFirst turn.\n\nCrowley —\nSecond turn.\n' });
+    const { document, module: Export } = boot(t2, { core });
+    addEntry(document, { speaker: 'Crowley', text: 'Second turn.', note: 'note two' });
+    assert.equal(
+      Export.buildAnnotatedTranscript(),
+      'Crowley —\nFirst turn.\n\nCrowley —\nSecond turn.\n  ↳ note two\n'
+    );
   });
 
   await t.test('ignores an annotated entry whose note is only whitespace', t2 => {

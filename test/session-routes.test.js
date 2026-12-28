@@ -685,6 +685,29 @@ test('GET /api/sessions/:id/transcript', async t => {
     assert.match(res.body.transcript, /played by a human participant, live/);
   });
 
+  await t.test('#699: weaves each of a speaker’s notes in once, under its own turn', () => {
+    const dir = makeFixtureDir();
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    store.saveSession(
+      dir,
+      baseSession('s1', {
+        transcriptText: 'Crowley —\nFirst turn.\n\nCarl Jung —\nReply.\n\nCrowley —\nSecond turn.\n',
+        annotations: [
+          { entryId: 'entry-1', speaker: 'Crowley', text: 'First turn.', note: 'note one' },
+          { entryId: 'entry-3', speaker: 'Crowley', text: 'Second turn.', note: 'note two' },
+        ],
+      })
+    );
+    const app = fakeApp();
+    registerSessionRoutes(app, makeDeps(dir));
+    const res = fakeRes();
+    app.routes['GET /api/sessions/:id/transcript'](fakeReq({ params: { id: 's1' } }), res);
+    assert.equal(
+      res.body.transcript,
+      'Crowley —\nFirst turn.\n  ↳ note one\n\nCarl Jung —\nReply.\n\nCrowley —\nSecond turn.\n  ↳ note two\n'
+    );
+  });
+
   await t.test('#378: an unauthenticated request 404s (not 403) for an unpublished session', () => {
     const dir = makeFixtureDir();
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

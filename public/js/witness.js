@@ -1186,7 +1186,7 @@ window.Witness = (function () {
 
   function parseWitnessBlocks(session) {
     const blocks = [];
-    const annotations = session.annotations || {};
+    const turns = []; // one per speaker header: { speaker, parts, blocks }, for placing notes below
     let threadSeq = 0;
 
     (session.rounds || []).forEach(round => {
@@ -1211,23 +1211,22 @@ window.Witness = (function () {
         if (!speaker || !textLines.length) return;
         const m = deps.resolveMember(speaker, deps.members);
         if (thread && m?.id && !thread.participants.includes(m.id)) thread.participants.push(m.id);
-        const annotation = Object.values(annotations).find(a => a.speaker === speaker)?.note || null;
         // #219: one turn, several bubbles -- same split app.js's live
         // streaming uses, so a replayed turn paces the same way it did the
-        // night it was generated. The annotation (already only a loose
-        // speaker-name match, not turn-specific -- see the lookup above)
-        // goes on the last beat, the natural "end of turn" position,
-        // rather than repeating across every fragment.
+        // night it was generated.
         const beats = deps.splitIntoBeats(textLines.join('\n').trim());
-        beats.forEach((beatText, i) => {
-          blocks.push({
+        beats.forEach(beatText => {
+          const block = {
             type: 'speech',
             speaker,
             text: beatText,
             memberId: m?.id || null,
-            annotation: i === beats.length - 1 ? annotation : null,
+            annotation: null,
             thread,
-          });
+          };
+          blocks.push(block);
+          turns.at(-1).parts.push(beatText);
+          turns.at(-1).blocks.push(block);
         });
         // Keep speaker across blank lines so multi-paragraph speeches aren't dropped
         if (!keepSpeaker) speaker = null;
@@ -1267,11 +1266,20 @@ window.Witness = (function () {
         if (isKnownName || looksLikeName) {
           flush();
           speaker = t.replace(/:$/, '');
+          turns.push({ speaker, parts: [], blocks: [] });
           textLines = [];
         } else if (speaker) textLines.push(t);
       });
       flush();
       if (!deps.labelOpensSegment(round)) blocks.push({ type: 'lull', label: round.label });
+    });
+
+    // #699: a note goes on the bubble it was written on, or at the end of the
+    // turn when it predates notes carrying their text.
+    const spoken = turns.filter(t => t.blocks.length);
+    deps.placeAnnotations(spoken, session.annotations).forEach(({ turn, part, annotation }) => {
+      const block = spoken[turn].blocks.at(part ?? -1);
+      block.annotation = block.annotation ? `${block.annotation}\n${annotation.note}` : annotation.note;
     });
 
     return blocks;
