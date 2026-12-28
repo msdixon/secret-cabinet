@@ -638,18 +638,10 @@ async function saveAnnotation(textarea) {
   const note = textarea.value.trim();
   entry.classList.toggle('annotated', !!note);
   if (!currentSessionId) return;
-  // Collect all annotations across all entries
-  const all = [...document.querySelectorAll('.transcript-entry')]
-    .map(e => ({
-      entryId: e.dataset.entryId,
-      speaker: e.dataset.speaker,
-      note: e.querySelector('.annotation-input')?.value.trim() || '',
-    }))
-    .filter(a => a.note);
   const saved = await fetch(`/api/sessions/${currentSessionId}/annotations`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ annotations: all }),
+    body: JSON.stringify({ annotations: collectLiveAnnotations() }),
   })
     .then(r => r.ok)
     .catch(() => false);
@@ -1801,14 +1793,17 @@ function branchFromLatestLull() {
 // restore) the module needs but doesn't own, passed in as arguments the same
 // way updateSeats([...activeMembers]) hands scene.js a ready-made snapshot.
 
+// Every margin note on the page, in spoken order -- the shape that gets saved.
+// `text` is what later ties a note back to its turn (#699, annotations.js).
 function collectLiveAnnotations() {
-  const result = {};
-  document.querySelectorAll('.transcript-entry.annotated').forEach(e => {
-    const note = e.querySelector('.annotation-input')?.value.trim();
-    const speaker = e.dataset.speaker;
-    if (note && speaker) result[e.dataset.entryId] = { speaker, note };
-  });
-  return result;
+  return [...document.querySelectorAll('.transcript-entry')]
+    .map(e => ({
+      entryId: e.dataset.entryId,
+      speaker: e.dataset.speaker,
+      text: e.querySelector('.speech-text')?.textContent.trim() || '',
+      note: e.querySelector('.annotation-input')?.value.trim() || '',
+    }))
+    .filter(a => a.note);
 }
 
 // A no-op if the session being restored is already the one loaded -- avoids
@@ -1839,6 +1834,7 @@ function witnessDeps() {
     // #354: same convention, for the shared label-placement rule -- see
     // sessionsDeps' identical injection.
     labelOpensSegment: window.Record.labelOpensSegment,
+    placeAnnotations: window.Annotations.placeAnnotations,
   };
 }
 
@@ -1850,7 +1846,8 @@ async function startWitness(sessionData) {
   if (!session) {
     if (!currentSessionId) return;
     session = await fetch(`/api/sessions/${currentSessionId}`).then(r => r.json());
-    session.annotations = { ...(session.annotations || {}), ...collectLiveAnnotations() };
+    // The page already holds every saved note, so merging would double them.
+    session.annotations = collectLiveAnnotations();
   }
   await window.Witness.start(session, witnessDeps());
 }
@@ -2155,6 +2152,7 @@ function updateStepper() {
 // currentEntry/currentJournal/currentSourceSessionId.
 function exportDeps() {
   return {
+    weaveAnnotations: window.Annotations.weaveAnnotations,
     getCore: () => ({
       currentEntry,
       currentJournal,
@@ -2291,6 +2289,7 @@ function sessionsDeps() {
     // with its label like an old round header. Injected rather than read
     // directly off window.Record, per this module's own deps convention.
     labelOpensSegment: window.Record.labelOpensSegment,
+    placeAnnotations: window.Annotations.placeAnnotations,
   };
 }
 

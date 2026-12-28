@@ -461,12 +461,6 @@ window.Sessions = (function () {
         `THE SECRET-CABIN-ET\nMeeting Notes — ${session.date}\nAssembled: ${names}\n\nSource material:\n${session.entry || ''}\n`
       );
 
-      // Build annotation lookup by entryId for restoration
-      const annotationMap = {};
-      (session.annotations || []).forEach(a => {
-        annotationMap[a.entryId] = a.note;
-      });
-
       // Re-render segments from stored data.
       //
       // #245: `label` means opposite things either side of the continuous-
@@ -495,14 +489,26 @@ window.Sessions = (function () {
         }
       });
 
-      // Restore annotations after render (entry IDs are now stable)
-      document.querySelectorAll('.transcript-entry').forEach(e => {
-        const note = annotationMap[e.dataset.entryId];
-        if (note) {
-          e.classList.add('annotated');
-          const ta = e.querySelector('.annotation-input');
-          if (ta) ta.value = note;
-        }
+      // Restore annotations after render. #699: by the words each was written
+      // on, since a live turn's bubbles are split and these aren't, so the Nth
+      // bubble differs. Notes saved without their text still go by entryId.
+      const entries = [...document.querySelectorAll('.transcript-entry')].filter(e =>
+        e.querySelector('.annotation-input')
+      );
+      const turns = entries.map(e => ({
+        speaker: e.dataset.speaker,
+        parts: [e.querySelector('.speech-text')?.textContent || ''],
+      }));
+      const byText = new Map();
+      deps.placeAnnotations(turns, session.annotations).forEach(({ turn, part, annotation }) => {
+        if (part !== null) byText.set(annotation, entries[turn]);
+      });
+      (session.annotations || []).forEach(a => {
+        const e = byText.get(a) || entries.find(el => el.dataset.entryId === a.entryId);
+        if (!a.note || !e) return;
+        const ta = e.querySelector('.annotation-input');
+        e.classList.add('annotated');
+        ta.value = ta.value ? `${ta.value}\n${a.note}` : a.note;
       });
 
       // Restore member selection

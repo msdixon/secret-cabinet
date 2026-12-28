@@ -24,6 +24,7 @@ const assert = require('node:assert/strict');
 const { loadPublicModule, assertIdsExistInIndexHtml } = require('./helpers/dom.js');
 const { splitIntoBeats } = require('../public/js/beats.js');
 const { labelOpensSegment } = require('../public/js/record.js');
+const { placeAnnotations } = require('../public/js/annotations.js');
 
 // The elements witness.js reaches for by id. Kept in one place so the drift
 // guard below and the fixture can't disagree with each other.
@@ -112,6 +113,7 @@ function makeDeps(overrides = {}) {
     splitIntoBeats,
     // #354: same reasoning -- the real rule, not a stand-in.
     labelOpensSegment,
+    placeAnnotations,
     ...overrides,
   };
 }
@@ -325,6 +327,26 @@ test('replay: parsing a stored session into playback blocks', async t => {
     const note = document.querySelector('#witness-stage .witness-annotation');
     assert.ok(note, 'annotation should render');
     assert.match(note.textContent, /Sloane MSS/);
+  });
+
+  await t.test('#699: two notes on one speaker each land once, on their own turn', async t2 => {
+    const { document, module: Witness } = boot(t2);
+    await Witness.start(
+      {
+        rounds: [{ label: 'Round I', text: 'Crowley:\nFirst turn.\n\nBlavatsky:\nReply.\n\nCrowley:\nSecond turn.' }],
+        annotations: [
+          { entryId: 'entry-1', speaker: 'Crowley', text: 'First turn.', note: 'note one' },
+          { entryId: 'entry-3', speaker: 'Crowley', text: 'Second turn.', note: 'note two' },
+        ],
+      },
+      makeDeps()
+    );
+    playToEnd(Witness, document);
+
+    const notes = [...document.querySelectorAll('#witness-stage .transcript-entry')].map(
+      e => e.querySelector('.witness-annotation')?.textContent || ''
+    );
+    assert.deepEqual(notes, ['↳ note one', '', '↳ note two']);
   });
 
   await t.test('alternates bubble sides as the speaker changes, and holds the side when it does not', async t2 => {

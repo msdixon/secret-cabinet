@@ -352,11 +352,15 @@ window.Export = (function () {
     // each relevant speech block. Exports always carry the player-turn marker
     // even though the live view never shows it (invisible-during-play is a
     // live-viewing choice, not a data-hiding one).
-    let out = deps.getCore().transcriptText;
-    const annotated = [...document.querySelectorAll('.transcript-entry.annotated')];
+    const annotations = [...document.querySelectorAll('.transcript-entry.annotated')].map(e => ({
+      speaker: e.dataset.speaker,
+      text: e.querySelector('.speech-text')?.textContent || '',
+      note: e.querySelector('.annotation-input')?.value.trim(),
+    }));
+    const out = deps.weaveAnnotations(deps.getCore().transcriptText, annotations);
     const playerTurnEntries = [...document.querySelectorAll('.transcript-entry.player-turn')];
-    if (!annotated.length && !playerTurnEntries.length) return out;
-    // Rebuild line-by-line, inserting markers after each matching speaker's block
+    if (!playerTurnEntries.length) return out;
+    // Rebuild line-by-line, inserting player markers after each matching speaker's block
     const lines = out.split('\n');
     const result = [];
     let i = 0;
@@ -366,23 +370,15 @@ window.Export = (function () {
       const match = lines[i].match(/^(.+) —$/);
       if (match) {
         const speaker = match[1];
-        const entry = annotated.find(e => e.dataset.speaker === speaker);
-        const note = entry?.querySelector('.annotation-input')?.value.trim();
         const playerEntry = playerTurnEntries.find(e => e.dataset.speaker === speaker);
-        if ((note && entry) || playerEntry) {
+        if (playerEntry) {
           // Collect the speech block (next non-empty lines until blank)
           while (i + 1 < lines.length && lines[i + 1] !== '') {
             i++;
             result.push(lines[i]);
           }
-          if (note && entry) {
-            result.push(`  ↳ ${note}`);
-            annotated.splice(annotated.indexOf(entry), 1); // consume so dupes don't re-match
-          }
-          if (playerEntry) {
-            result.push('  ⟡ played by a human participant, live');
-            playerTurnEntries.splice(playerTurnEntries.indexOf(playerEntry), 1);
-          }
+          result.push('  ⟡ played by a human participant, live');
+          playerTurnEntries.splice(playerTurnEntries.indexOf(playerEntry), 1); // consume so dupes don't re-match
         }
       }
       i++;

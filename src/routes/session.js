@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 // #354: the record's shared segment vocabulary — see record.js's own header.
 const record = require('../../public/js/record.js');
+const { weaveAnnotations } = require('../../public/js/annotations.js');
 // #355: flattenBeatCitations reads the always-on per-beat extraction back
 // out of a session — see citations.js's own header for the rest of the
 // module, which this route still uses for the deliberate grounding pass.
@@ -529,39 +530,13 @@ function registerSessionRoutes(
   });
 
   // GET /api/sessions/:id/transcript — return annotated transcript text for reconvening
-  // Weaves stored annotations into the transcript text, same as the frontend export does.
+  // Weaves stored annotations in with the same shared matcher the exports use (#699).
   app.get('/api/sessions/:id/transcript', (req, res) => {
     const session = loadSession(req.params.id);
     // #378: same 404-not-403 gate as GET /api/sessions/:id.
     if (!canView(session, req.user)) return res.status(404).json({ error: 'Session not found' });
 
-    let transcript = session.transcriptText || '';
-
-    // Weave in stored annotations if present
-    const annotations = session.annotations || {};
-    if (Object.keys(annotations).length) {
-      const lines = transcript.split('\n');
-      const result = [];
-      let i = 0;
-      while (i < lines.length) {
-        result.push(lines[i]);
-        const match = lines[i].match(/^(.+) —$/);
-        if (match) {
-          const speaker = match[1];
-          // Find annotation by speaker name match
-          const note = Object.values(annotations).find(a => a.speaker === speaker)?.note;
-          if (note) {
-            while (i + 1 < lines.length && lines[i + 1] !== '') {
-              i++;
-              result.push(lines[i]);
-            }
-            result.push(`  ↳ ${note}`);
-          }
-        }
-        i++;
-      }
-      transcript = result.join('\n');
-    }
+    let transcript = weaveAnnotations(session.transcriptText || '', session.annotations);
 
     // Weave in a player-turn marker if present, keyed by round position (not
     // fuzzy speaker/quote matching — the round index is precisely known).
