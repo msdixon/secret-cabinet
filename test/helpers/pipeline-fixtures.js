@@ -1,6 +1,6 @@
 'use strict';
 
-// Shared fixtures for the multi-member runRound tests (splinter, confessional).
+// Shared fixtures for the pipeline tests.
 
 const LODGE = 'THE LODGE CONTEXT';
 
@@ -26,4 +26,7 @@ const SPLINTER_ROSTER = [
 ];
 const loadSplinterMemberFile = () => 'A character file.';
 
-module.exports = { LODGE, SPLINTER_ROSTER, loadSplinterMemberFile, withScriptedRandom };
+// A deterministic span of exactly n words, for landing on word-count thresholds.
+const words = n => Array.from({ length: n }, (_, i) => `w${i}`).join(' ');
+
+module.exports = { LODGE, SPLINTER_ROSTER, loadSplinterMemberFile, withScriptedRandom, words };
