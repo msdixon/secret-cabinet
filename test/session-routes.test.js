@@ -675,6 +675,7 @@ test('GET /api/sessions/:id/transcript', async t => {
       dir,
       baseSession('s1', {
         transcriptText: 'HEADER\n— First Movement —\n\nCrowley —\nHello there.\n',
+        rounds: [{ label: 'First Movement', text: 'Crowley\nHello there.' }],
         playerTurns: [{ round: 0, speakerName: 'You', text: 'A player line' }],
       })
     );
@@ -706,6 +707,55 @@ test('GET /api/sessions/:id/transcript', async t => {
       res.body.transcript,
       'Crowley —\nFirst turn.\n  ↳ note one\n\nCarl Jung —\nReply.\n\nCrowley —\nSecond turn.\n  ↳ note two\n'
     );
+  });
+
+  await t.test('marks the player’s own turn when each passage ends, not opens, with its label', () => {
+    const dir = makeFixtureDir();
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const transcriptText =
+      '\nCrowley —\nFirst turn.\n\n— The fire settles —\n\nCrowley —\nSecond turn.\n\n— A pause —\n';
+    store.saveSession(
+      dir,
+      baseSession('s1', {
+        transcriptText,
+        rounds: [
+          { label: 'The fire settles', endedBy: 'lull', text: 'Crowley\nFirst turn.' },
+          { label: 'A pause', endedBy: 'lull', text: 'Crowley\nSecond turn.' },
+        ],
+        playerTurns: [{ round: 1, speakerName: 'Aleister Crowley', text: 'Second turn.' }],
+      })
+    );
+    const app = fakeApp();
+    registerSessionRoutes(app, makeDeps(dir));
+    const res = fakeRes();
+    app.routes['GET /api/sessions/:id/transcript'](fakeReq({ params: { id: 's1' } }), res);
+    assert.equal(
+      res.body.transcript,
+      transcriptText.replace('Second turn.', 'Second turn.\n  ⟡ played by a human participant, live')
+    );
+  });
+
+  await t.test('places a note saved without its text by bubble number, clear of the source material', () => {
+    const dir = makeFixtureDir();
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    // Reconvening puts an earlier transcript, speaker headers and all, in the entry.
+    const entry = 'Crowley —\nFrom an earlier night.\n';
+    const head = `Source material:\n${entry}\n`;
+    const body = '\nCrowley —\nFirst turn.\n\nCarl Jung —\nReply.\n\nCrowley —\nSecond turn.\n';
+    store.saveSession(
+      dir,
+      baseSession('s1', {
+        entry,
+        transcriptText: head + body,
+        rounds: [{ label: 'A lull', text: body.replaceAll(' —', '') }],
+        annotations: [{ entryId: 'entry-3', speaker: 'Crowley', note: 'old note' }],
+      })
+    );
+    const app = fakeApp();
+    registerSessionRoutes(app, makeDeps(dir));
+    const res = fakeRes();
+    app.routes['GET /api/sessions/:id/transcript'](fakeReq({ params: { id: 's1' } }), res);
+    assert.equal(res.body.transcript, head + body.replace('Second turn.', 'Second turn.\n  ↳ old note'));
   });
 
   await t.test('#378: an unauthenticated request 404s (not 403) for an unpublished session', () => {

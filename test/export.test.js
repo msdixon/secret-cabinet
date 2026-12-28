@@ -163,6 +163,17 @@ test('buildAnnotatedTranscript', async t => {
     );
   });
 
+  await t.test('marks the turn the player took, not the same speaker’s first', t2 => {
+    const text = 'Crowley —\nFirst turn.\n\nCrowley —\nSecond turn.\n';
+    const { document, module: Export } = boot(t2, { core: makeCore({ transcriptText: text }) });
+    addEntry(document, { speaker: 'Crowley', text: 'First turn.' });
+    addEntry(document, { speaker: 'Crowley', text: 'Second turn.', note: 'mine', playerTurn: true });
+    assert.equal(
+      Export.buildAnnotatedTranscript(),
+      text.replace('Second turn.', 'Second turn.\n  ↳ mine\n  ⟡ played by a human participant, live')
+    );
+  });
+
   await t.test('ignores an annotated entry whose note is only whitespace', t2 => {
     const { document, module: Export } = boot(t2);
     addEntry(document, { speaker: 'Crowley', text: 'The book is not the point.', note: '   ' });

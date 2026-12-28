@@ -352,38 +352,17 @@ window.Export = (function () {
     // each relevant speech block. Exports always carry the player-turn marker
     // even though the live view never shows it (invisible-during-play is a
     // live-viewing choice, not a data-hiding one).
-    const annotations = [...document.querySelectorAll('.transcript-entry.annotated')].map(e => ({
-      speaker: e.dataset.speaker,
-      text: e.querySelector('.speech-text')?.textContent || '',
-      note: e.querySelector('.annotation-input')?.value.trim(),
-    }));
-    const out = deps.weaveAnnotations(deps.getCore().transcriptText, annotations);
-    const playerTurnEntries = [...document.querySelectorAll('.transcript-entry.player-turn')];
-    if (!playerTurnEntries.length) return out;
-    // Rebuild line-by-line, inserting player markers after each matching speaker's block
-    const lines = out.split('\n');
-    const result = [];
-    let i = 0;
-    while (i < lines.length) {
-      result.push(lines[i]);
-      // Check if this is a speaker — line ending in " —" followed by speech
-      const match = lines[i].match(/^(.+) —$/);
-      if (match) {
-        const speaker = match[1];
-        const playerEntry = playerTurnEntries.find(e => e.dataset.speaker === speaker);
-        if (playerEntry) {
-          // Collect the speech block (next non-empty lines until blank)
-          while (i + 1 < lines.length && lines[i + 1] !== '') {
-            i++;
-            result.push(lines[i]);
-          }
-          result.push('  ⟡ played by a human participant, live');
-          playerTurnEntries.splice(playerTurnEntries.indexOf(playerEntry), 1); // consume so dupes don't re-match
-        }
-      }
-      i++;
-    }
-    return result.join('\n');
+    // The marker goes through the same matcher as the notes, since the player's
+    // turn needn't be that speaker's first.
+    const marks = [...document.querySelectorAll('.transcript-entry')].flatMap(e => {
+      const at = { speaker: e.dataset.speaker, text: e.querySelector('.speech-text')?.textContent || '' };
+      const note = e.matches('.annotated') && e.querySelector('.annotation-input')?.value.trim();
+      return [
+        note && { ...at, note },
+        e.matches('.player-turn') && { ...at, mark: '⟡', note: 'played by a human participant, live' },
+      ].filter(Boolean);
+    });
+    return deps.weaveAnnotations(deps.getCore().transcriptText, marks);
   }
 
   // Annotated passages in document order — DOM order matches speech order since
