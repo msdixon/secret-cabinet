@@ -284,19 +284,6 @@ function resolveUser(req, passphrase, users) {
   return users.findById(id);
 }
 
-// #378: whether this request should be treated as authenticated for gating
-// output by session.published — deliberately not just req.session.authed.
-// With no passphrase configured, every request already gets full access via
-// createRequireAuth's early return below, but that path never sets
-// session.authed to true. A route that checked req.session.authed directly
-// would read every no-passphrase deploy (including all of local dev) as
-// unauthenticated and start filtering by published — exactly backwards. This
-// is the one place that reconciles the two. (#594: now a thin wrapper over
-// resolveUser, which does the reconciling.)
-function isAuthedRequest(req, passphrase, users) {
-  return !!resolveUser(req, passphrase, users);
-}
-
 // #379: the public read tier. What's reachable without authentication now
 // has two shapes, checked in isPublicRoute below, rather than growing a
 // fourth ad-hoc prefix onto the three this replaces (/api/config,
@@ -396,6 +383,9 @@ function createRequireAuth(passphrase, users) {
     // session read routes gated by published) can read req.authed directly
     // instead of each re-deriving it from passphrase/session state. #594
     // adds req.user and req.isAdmin alongside it, same reasoning.
+    // Deliberately not req.session.authed: with no passphrase configured
+    // that is never set, so reading it would treat all of local dev as
+    // unauthenticated and start filtering by published — backwards.
     req.user = resolveUser(req, passphrase, users);
     req.authed = !!req.user;
     req.isAdmin = !!(req.user && req.user.isAdmin);
@@ -423,7 +413,6 @@ module.exports = {
   registerAuthRoutes,
   createRequireAuth,
   resolveUser,
-  isAuthedRequest,
   isPublicRoute,
   isAdminRoute,
   passphraseMatches,

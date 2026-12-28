@@ -17,9 +17,10 @@
 // the permanent record (and so into future context) once it resolves.
 //
 // First-cut scope, deliberately narrow:
-//   - exactly two participants, exactly SPLINTER_EXCHANGE_BEATS (2) beats —
-//     "two members trade a barbed aside," per the issue's own framing, not
-//     an open-ended parallel thread;
+//   - exactly two participants, exactly 2 beats — fixed by the shape of
+//     pipeline.js's runSplinterExchange (one opening, one reply), not a
+//     tuning constant: "two members trade a barbed aside," per the issue's
+//     own framing, not an open-ended parallel thread;
 //   - at most MAX_SPLINTERS_PER_PASSAGE (1) per passage — a horizon
 //     mechanic proving itself against real sessions, not yet a structural
 //     feature of every passage;

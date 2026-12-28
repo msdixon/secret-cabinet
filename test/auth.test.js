@@ -61,28 +61,28 @@ function fakeRes() {
   return res;
 }
 
-test('isAuthedRequest', async t => {
-  await t.test('true with no passphrase configured, even with no session user', () => {
-    assert.equal(auth.isAuthedRequest(fakeReq({ session: {} }), null), true);
+test('resolveUser', async t => {
+  await t.test('LOCAL_ADMIN with no passphrase configured, even with no session user', () => {
+    assert.equal(auth.resolveUser(fakeReq({ session: {} }), null), auth.LOCAL_ADMIN);
   });
 
-  await t.test('true with a passphrase configured and an authed session', () => {
-    assert.equal(auth.isAuthedRequest(fakeReq({ session: { userId: ADMIN.id } }), 'secret', users), true);
+  await t.test('the session user with a passphrase configured and an authed session', () => {
+    assert.equal(auth.resolveUser(fakeReq({ session: { userId: ADMIN.id } }), 'secret', users), ADMIN);
   });
 
-  await t.test('false with a passphrase configured and no authed session', () => {
-    assert.equal(auth.isAuthedRequest(fakeReq({ session: {} }), 'secret', users), false);
+  await t.test('null with a passphrase configured and no authed session', () => {
+    assert.equal(auth.resolveUser(fakeReq({ session: {} }), 'secret', users), null);
   });
 
   // #594: a cookie from before per-user identity carries only authed:true.
   // The old passphrase was shared, so such a session can't be assumed to be
   // Rachel's — it resolves to nobody and has to sign in again.
-  await t.test('false for a legacy authed:true session with no userId', () => {
-    assert.equal(auth.isAuthedRequest(fakeReq({ session: { authed: true } }), 'secret', users), false);
+  await t.test('null for a legacy authed:true session with no userId', () => {
+    assert.equal(auth.resolveUser(fakeReq({ session: { authed: true } }), 'secret', users), null);
   });
 
-  await t.test("false once the session's user no longer exists", () => {
-    assert.equal(auth.isAuthedRequest(fakeReq({ session: { userId: 'removed' } }), 'secret', users), false);
+  await t.test("null once the session's user no longer exists", () => {
+    assert.equal(auth.resolveUser(fakeReq({ session: { userId: 'removed' } }), 'secret', users), null);
   });
 });
 
