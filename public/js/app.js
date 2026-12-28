@@ -1806,6 +1806,11 @@ function collectLiveAnnotations() {
     .filter(a => a.note);
 }
 
+// Notes saved before they carried their text, given it back (annotations.js).
+function anchorOldNotes(session) {
+  return window.Annotations.anchorOldNotes(session, line => window.Speaker.isKnownSpeakerHeader(line, MEMBERS));
+}
+
 // A no-op if the session being restored is already the one loaded -- avoids
 // a redundant fetch/rerender when Witness starts back into the same session
 // it was launched from. Returns the underlying promise (or a resolved one
@@ -1835,6 +1840,7 @@ function witnessDeps() {
     // sessionsDeps' identical injection.
     labelOpensSegment: window.Record.labelOpensSegment,
     placeAnnotations: window.Annotations.placeAnnotations,
+    anchorOldNotes,
   };
 }
 
@@ -2290,6 +2296,7 @@ function sessionsDeps() {
     // directly off window.Record, per this module's own deps convention.
     labelOpensSegment: window.Record.labelOpensSegment,
     placeAnnotations: window.Annotations.placeAnnotations,
+    anchorOldNotes,
   };
 }
 

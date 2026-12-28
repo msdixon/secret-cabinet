@@ -491,7 +491,8 @@ window.Sessions = (function () {
 
       // Restore annotations after render. #699: by the words each was written
       // on, since a live turn's bubbles are split and these aren't, so the Nth
-      // bubble differs. Notes saved without their text still go by entryId.
+      // bubble differs. Older notes go by number where the speaker agrees, else
+      // to that speaker's next free turn.
       const entries = [...document.querySelectorAll('.transcript-entry')].filter(e =>
         e.querySelector('.annotation-input')
       );
@@ -499,12 +500,12 @@ window.Sessions = (function () {
         speaker: e.dataset.speaker,
         parts: [e.querySelector('.speech-text')?.textContent || ''],
       }));
-      const byText = new Map();
-      deps.placeAnnotations(turns, session.annotations).forEach(({ turn, part, annotation }) => {
-        if (part !== null) byText.set(annotation, entries[turn]);
-      });
-      (session.annotations || []).forEach(a => {
-        const e = byText.get(a) || entries.find(el => el.dataset.entryId === a.entryId);
+      const notes = deps.anchorOldNotes(session);
+      const placed = new Map(
+        deps.placeAnnotations(turns, notes).map(({ turn, annotation }) => [annotation, entries[turn]])
+      );
+      notes.forEach(a => {
+        const e = placed.get(a) || entries.find(el => el.dataset.entryId === a.entryId);
         if (!a.note || !e) return;
         const ta = e.querySelector('.annotation-input');
         e.classList.add('annotated');

@@ -1275,9 +1275,9 @@ window.Witness = (function () {
     });
 
     // #699: a note goes on the bubble it was written on, or at the end of the
-    // turn when it predates notes carrying their text.
+    // turn when only its speaker could be matched.
     const spoken = turns.filter(t => t.blocks.length);
-    deps.placeAnnotations(spoken, session.annotations).forEach(({ turn, part, annotation }) => {
+    deps.placeAnnotations(spoken, deps.anchorOldNotes(session)).forEach(({ turn, part, annotation }) => {
       const block = spoken[turn].blocks.at(part ?? -1);
       block.annotation = block.annotation ? `${block.annotation}\n${annotation.note}` : annotation.note;
     });

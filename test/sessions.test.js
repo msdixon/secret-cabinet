@@ -14,7 +14,7 @@ const assert = require('node:assert/strict');
 
 const { loadPublicModule, assertIdsExistInIndexHtml } = require('./helpers/dom.js');
 const { labelOpensSegment } = require('../public/js/record.js');
-const { placeAnnotations } = require('../public/js/annotations.js');
+const { anchorOldNotes, placeAnnotations } = require('../public/js/annotations.js');
 
 const FIXTURE = `
   <div id="sessions-overlay"></div>
@@ -101,6 +101,7 @@ function makeDeps(document, calls) {
       calls.push(['parseAndRenderTranscript', text]);
       const el = document.createElement('div');
       el.className = 'transcript-entry';
+      el.dataset.speaker = text.split(' —')[0];
       el.dataset.entryId = `e${document.querySelectorAll('.transcript-entry').length}`;
       el.innerHTML = `<div class="speech-text">${text}</div><textarea class="annotation-input"></textarea>`;
       document.getElementById('transcript-content').appendChild(el);
@@ -109,6 +110,7 @@ function makeDeps(document, calls) {
     // makeDeps.
     labelOpensSegment,
     placeAnnotations,
+    anchorOldNotes: session => anchorOldNotes(session, line => MEMBERS.some(m => `${m.name} —` === line)),
   };
 }
 
@@ -254,6 +256,21 @@ test('restoreSession', async t => {
     assert.equal(annotated.length, 1);
     assert.equal(annotated[0].dataset.entryId, 'e0');
     assert.equal(annotated[0].querySelector('.annotation-input').value, 'restored note');
+  });
+
+  await t.test('an old note whose bubble number now belongs to someone else goes to its own speaker', async t2 => {
+    // Live, long turns were several bubbles, so the saved number can overshoot.
+    const session = {
+      ...SESSION,
+      annotations: [
+        { entryId: 'e1', speaker: 'Crowley', note: 'on Crowley' },
+        { entryId: 'e7', speaker: 'Blavatsky', note: 'on Blavatsky' },
+      ],
+    };
+    const { document, module: Sessions } = boot(t2, { fetchImpl: () => jsonOk(session) });
+    await Sessions.restoreSession('sess-1');
+    const notes = [...document.querySelectorAll('.annotation-input')].map(ta => ta.value);
+    assert.deepEqual(notes, ['on Crowley', 'on Blavatsky']);
   });
 
   await t.test('rebuilds transcriptText from the roster rather than trusting stored text', async t2 => {

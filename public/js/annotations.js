@@ -15,6 +15,71 @@ const Annotations = (function () {
   // Rendering drops emphasis asterisks and line breaks, so ignore both.
   const norm = s => (s || '').replace(/[\s*]+/g, '');
 
+  const isGesture = text => text.split('\n').every(l => /^\*[^*]+\*$/.test(l));
+
+  /**
+   * The bubbles app.js's parseAndRenderTranscript numbers entry-1, entry-2, ...
+   * when it renders these rounds; keep the two in step. `isKnownHeader(line)`
+   * says whether a trimmed line is a speaker's name.
+   */
+  function readBubbles(rounds, isKnownHeader) {
+    const bubbles = [];
+    (rounds || []).forEach(round => {
+      let speaker = null;
+      let lines = [];
+      const flush = () => {
+        if (!lines.length) return;
+        const text = lines.join('\n');
+        bubbles.push({ speaker, text });
+        if (!isGesture(text)) speaker = null; // a gesture keeps its speaker for the next paragraph
+        lines = [];
+      };
+      (round.text || '').split('\n').forEach(line => {
+        const t = line.trim();
+        if (!t) return flush();
+        if (['---', '—', '--'].includes(t)) return;
+        if (isKnownHeader(t) || (!t.includes(' ') && t.endsWith(':') && t.length < 30)) {
+          flush();
+          speaker = t.replace(/:$/, '');
+          return;
+        }
+        if (!speaker && isGesture(t)) return; // a bare action line, not a bubble
+        speaker = speaker || '—';
+        lines.push(t);
+      });
+      flush();
+    });
+    return bubbles;
+  }
+
+  /**
+   * Notes saved before they carried `text` have only their bubble's number.
+   * Where that number leads back to the same speaker, give the note that
+   * bubble's text so placeAnnotations can treat it like any other. Where it
+   * doesn't (a live sitting split long turns into more bubbles), leave it for
+   * placeAnnotations to place by speaker order. Returns the session's notes.
+   */
+  function anchorOldNotes(session, isKnownHeader) {
+    const notes = Object.values(session.annotations || {});
+    const isOld = a => a?.note && !a.text;
+    if (!notes.some(isOld)) return notes;
+
+    // Before #362 a purely gestural turn wasn't numbered, and nothing stored
+    // says which count a sitting used: take the one its notes agree with most.
+    const all = readBubbles(session.rounds, isKnownHeader);
+    const anchored = [all, all.filter(b => !isGesture(b.text))].map(bubbles => {
+      let hits = 0;
+      const result = notes.map(a => {
+        const bubble = isOld(a) && bubbles[Number(/^entry-(\d+)$/.exec(a.entryId)?.[1]) - 1];
+        if (!bubble || bubble.speaker !== a.speaker) return a;
+        hits++;
+        return { ...a, text: bubble.text };
+      });
+      return { hits, result };
+    });
+    return (anchored[1].hits > anchored[0].hits ? anchored[1] : anchored[0]).result;
+  }
+
   /**
    * turns: [{ speaker, parts: [text] }] in spoken order.
    * annotations: saved array, or an object keyed by entryId; in spoken order.
@@ -42,6 +107,8 @@ const Annotations = (function () {
         const mine = i => speaker === '—' || turns[i].speaker === '—' || turns[i].speaker === speaker;
         turn = find(i => mine(i) && turns[i].parts.some(p => norm(p) === text));
         if (turn < 0) turn = find(i => mine(i) && full[i].includes(text));
+        // Older transcripts can lack a speaker's header, leaving the words under someone else's.
+        if (turn < 0) turn = find(i => full[i].includes(text));
         if (turn >= 0) {
           const { parts } = turns[turn];
           part = parts.findIndex(p => norm(p) === text);
@@ -63,9 +130,17 @@ const Annotations = (function () {
     return placed;
   }
 
-  /** Insert each note as a "  ↳ note" line after the paragraph it annotates. */
-  function weaveAnnotations(transcript, annotations) {
-    const lines = transcript.split('\n');
+  /**
+   * Insert each note as a "  ↳ note" line after the paragraph it annotates; an
+   * annotation can carry its own `mark` in place of the arrow. `entry` is the
+   * session's source document: a reconvened one is itself a transcript, so the
+   * copy of it at the top is skipped.
+   */
+  function weaveAnnotations(transcript, annotations, entry) {
+    const source = `Source material:\n${entry}\n`;
+    const sourceAt = transcript.indexOf(source);
+    const bodyAt = sourceAt < 0 ? 0 : sourceAt + source.length;
+    const lines = transcript.slice(bodyAt).split('\n');
     const turns = [];
     let open = false; // inside a paragraph
     lines.forEach((line, i) => {
@@ -91,12 +166,12 @@ const Annotations = (function () {
     const after = new Map();
     placeAnnotations(turns, annotations).forEach(({ turn, part, annotation }) => {
       const at = turns[turn].ends[part ?? 0] ?? turns[turn].header;
-      after.set(at, [...(after.get(at) || []), `  ↳ ${annotation.note}`]);
+      after.set(at, [...(after.get(at) || []), `  ${annotation.mark || '↳'} ${annotation.note}`]);
     });
-    return lines.flatMap((line, i) => [line, ...(after.get(i) || [])]).join('\n');
+    return transcript.slice(0, bodyAt) + lines.flatMap((line, i) => [line, ...(after.get(i) || [])]).join('\n');
   }
 
-  return { placeAnnotations, weaveAnnotations };
+  return { readBubbles, anchorOldNotes, placeAnnotations, weaveAnnotations };
 })();
 
 if (typeof module !== 'undefined' && module.exports) {
