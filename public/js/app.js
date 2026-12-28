@@ -28,7 +28,6 @@ let currentSessionId = null;
 let currentSourceSessionId = null; // set when reconvening on a prior transcript
 let transcriptText = '';
 let sessionDate = '';
-let journalList = [];
 let currentEntry = '';
 let pendingRetry = null;
 let lastFollowUp = null; // { text, addressedTo } — retried by the error banner

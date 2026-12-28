@@ -274,7 +274,7 @@ app.use((req, res, next) => costLog.runWithUser(req.user?.id, next));
 // #583 extends this to the gated side in the `else` branch below: convene/
 // cast/round/interject calls made once a session has authenticated past
 // applyConveneGate(). Excludes IS_LOCAL — with no passphrase set, local dev
-// requests are always req.authed (auth.js's isAuthedRequest), so without
+// requests are always req.authed (auth.js's createRequireAuth), so without
 // this guard every local request while developing would count, drowning
 // out the real signal (deployed, shared-credential usage like a colleague
 // demo) this exists to surface.

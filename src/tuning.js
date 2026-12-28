@@ -410,7 +410,10 @@ const MAX_GROUNDING_RESULTS_PER_VERIFY_CALL = 10;
 // on its own context rather than the shared roundSoFar every other speaker
 // call is conditioned on. See pipeline-splinter.js's header for the full
 // design note.
-const SPLINTER_EXCHANGE_BEATS = 2; // fixed length: "two members trade a barbed aside," per the issue, not an open thread
+//
+// Exchange length is not tunable here: it is fixed at 2 beats by the shape of
+// pipeline.js's runSplinterExchange (one opening, one reply).
+//
 // #458: shared across both trigger sources (the reactive #203 signal and
 // the director-initiated pairing) — one splinter budget per passage
 // regardless of which one proposes it, not one each. Still a horizon
@@ -537,7 +540,6 @@ module.exports = {
   FOLLOWUP_HISTORY_MESSAGES,
   FOLLOWUP_SESSION_CAP,
   ARC_STAGE_BOUNDARIES,
-  SPLINTER_EXCHANGE_BEATS,
   MAX_SPLINTERS_PER_PASSAGE,
   SPLINTER_CHANCE,
   SPLINTER_MIN_BUDGET_WORDS,

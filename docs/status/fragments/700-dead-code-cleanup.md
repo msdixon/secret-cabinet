@@ -1,0 +1,1 @@
+Removed three pieces of dead code: the `SPLINTER_EXCHANGE_BEATS` tuning constant (never read; the 2-beat length is fixed in `runSplinterExchange`, which the comments now say), `journalList` in `app.js`, and the test-only `isAuthedRequest` wrapper, whose tests now cover `resolveUser` directly. No behaviour change ([#700](https://github.com/msdixon/secret-cabinet/issues/700)).
