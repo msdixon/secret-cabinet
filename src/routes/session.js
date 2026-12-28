@@ -14,6 +14,8 @@ const fs = require('fs');
 const path = require('path');
 // #354: the record's shared segment vocabulary — see record.js's own header.
 const record = require('../../public/js/record.js');
+// #699: which turn each margin note belongs to, shared with the stage replay.
+const { parseBlocks, placeNotes } = require('../../public/js/annotations.js');
 // #355: flattenBeatCitations reads the always-on per-beat extraction back
 // out of a session — see citations.js's own header for the rest of the
 // module, which this route still uses for the deliberate grounding pass.
@@ -39,6 +41,32 @@ function normalizePublishedRounds(input, roundCount) {
     if (Number.isInteger(i) && i >= 0 && i < roundCount) kept.add(i);
   });
   return Array.from(kept).sort((a, b) => a - b);
+}
+
+// #699: puts each stored note under the turn it was written on. The search
+// starts after the source material, which on a reconvened sitting is itself a
+// transcript with speaker headers of its own.
+function weaveAnnotations(session) {
+  const transcript = session.transcriptText || '';
+  const annotations = session.annotations || {};
+  if (!Object.keys(annotations).length) return transcript;
+
+  const source = `Source material:\n${session.entry}\n`;
+  const sourceAt = transcript.indexOf(source);
+  const bodyAt = sourceAt === -1 ? 0 : sourceAt + source.length;
+
+  const lines = transcript.slice(bodyAt).split('\n');
+  const blocks = parseBlocks(lines, line => {
+    if (record.isPresenceHeader(line)) return null;
+    if (/^— .+ —$/.test(line)) return { divider: true };
+    const header = line.match(/^(.+) —$/);
+    return header && { speaker: header[1] };
+  });
+  const notesAfterLine = new Map();
+  placeNotes(blocks, annotations).forEach((notes, i) => notesAfterLine.set(blocks[i].end, notes));
+
+  const woven = lines.flatMap((line, i) => [line, ...(notesAfterLine.get(i) || []).map(note => `  ↳ ${note}`)]);
+  return transcript.slice(0, bodyAt) + woven.join('\n');
 }
 
 function registerSessionRoutes(
@@ -529,39 +557,12 @@ function registerSessionRoutes(
   });
 
   // GET /api/sessions/:id/transcript — return annotated transcript text for reconvening
-  // Weaves stored annotations into the transcript text, same as the frontend export does.
   app.get('/api/sessions/:id/transcript', (req, res) => {
     const session = loadSession(req.params.id);
     // #378: same 404-not-403 gate as GET /api/sessions/:id.
     if (!canView(session, req.user)) return res.status(404).json({ error: 'Session not found' });
 
-    let transcript = session.transcriptText || '';
-
-    // Weave in stored annotations if present
-    const annotations = session.annotations || {};
-    if (Object.keys(annotations).length) {
-      const lines = transcript.split('\n');
-      const result = [];
-      let i = 0;
-      while (i < lines.length) {
-        result.push(lines[i]);
-        const match = lines[i].match(/^(.+) —$/);
-        if (match) {
-          const speaker = match[1];
-          // Find annotation by speaker name match
-          const note = Object.values(annotations).find(a => a.speaker === speaker)?.note;
-          if (note) {
-            while (i + 1 < lines.length && lines[i + 1] !== '') {
-              i++;
-              result.push(lines[i]);
-            }
-            result.push(`  ↳ ${note}`);
-          }
-        }
-        i++;
-      }
-      transcript = result.join('\n');
-    }
+    let transcript = weaveAnnotations(session);
 
     // Weave in a player-turn marker if present, keyed by round position (not
     // fuzzy speaker/quote matching — the round index is precisely known).

@@ -41,6 +41,12 @@ const MODULES = [
       'recordCompletenessNote',
     ],
   },
+  // #699: also require()-able from Node (routes/session.js does), like the two above.
+  {
+    file: 'annotations.js',
+    global: 'Annotations',
+    api: ['normalizeText', 'quoteOf', 'parseBlocks', 'placeNotes'],
+  },
   {
     file: 'speaker.js',
     global: 'Speaker',

@@ -1184,12 +1184,37 @@ window.Witness = (function () {
   const CONFESSIONAL_START_RE = /^\[Confessional — .+, apart from the room\]$/;
   const CONFESSIONAL_END = '[/Confessional]';
 
+  function isSpeakerHeader(line) {
+    return (
+      deps.isKnownSpeakerHeader(line, deps.members) || (!line.includes(' ') && line.endsWith(':') && line.length < 30)
+    );
+  }
+
+  // #699: the notes for each round, as a Map from the line a noted block starts
+  // on to its notes. Placed across the whole session at once, since a note's
+  // entryId counts bubbles from the start of the sitting, not of the round.
+  function notesByRoundLine(session) {
+    const rounds = session.rounds || [];
+    const blocks = rounds.flatMap((round, roundIdx) =>
+      deps
+        .parseBlocks((round.text || '').split('\n'), line =>
+          isSpeakerHeader(line) ? { speaker: line.replace(/:$/, '') } : null
+        )
+        .map(block => ({ ...block, roundIdx }))
+    );
+    const byLine = rounds.map(() => new Map());
+    deps.placeNotes(blocks, session.annotations).forEach((notes, i) => {
+      if (notes.length) byLine[blocks[i].roundIdx].set(blocks[i].start, notes);
+    });
+    return byLine;
+  }
+
   function parseWitnessBlocks(session) {
     const blocks = [];
-    const annotations = session.annotations || {};
+    const notesByLine = notesByRoundLine(session);
     let threadSeq = 0;
 
-    (session.rounds || []).forEach(round => {
+    (session.rounds || []).forEach((round, roundIdx) => {
       // #245/#354: a segment's label either opens it (an old round header,
       // or an interjection announcing itself) or plays after the passage,
       // where the room actually drew breath (a lull note). Same shared rule
@@ -1199,7 +1224,8 @@ window.Witness = (function () {
 
       const lines = (round.text || '').split('\n');
       let speaker = null,
-        textLines = [];
+        textLines = [],
+        notes = [];
       // #457: set while the line cursor is between a [Aside...] and its
       // [/Aside] -- the replay-side equivalent of pipeline.js's `thread`,
       // reconstructed from the bracket text rather than carried forward from
@@ -1211,13 +1237,12 @@ window.Witness = (function () {
         if (!speaker || !textLines.length) return;
         const m = deps.resolveMember(speaker, deps.members);
         if (thread && m?.id && !thread.participants.includes(m.id)) thread.participants.push(m.id);
-        const annotation = Object.values(annotations).find(a => a.speaker === speaker)?.note || null;
+        const annotation = notes.join(' · ') || null;
         // #219: one turn, several bubbles -- same split app.js's live
         // streaming uses, so a replayed turn paces the same way it did the
-        // night it was generated. The annotation (already only a loose
-        // speaker-name match, not turn-specific -- see the lookup above)
-        // goes on the last beat, the natural "end of turn" position,
-        // rather than repeating across every fragment.
+        // night it was generated. The annotation goes on the last beat, the
+        // natural "end of turn" position, rather than repeating across every
+        // fragment.
         const beats = deps.splitIntoBeats(textLines.join('\n').trim());
         beats.forEach((beatText, i) => {
           blocks.push({
@@ -1232,9 +1257,10 @@ window.Witness = (function () {
         // Keep speaker across blank lines so multi-paragraph speeches aren't dropped
         if (!keepSpeaker) speaker = null;
         textLines = [];
+        notes = [];
       };
 
-      lines.forEach(line => {
+      lines.forEach((line, lineIdx) => {
         const t = line.trim();
         if (!t) {
           flush(true);
@@ -1262,13 +1288,15 @@ window.Witness = (function () {
           blocks.push({ type: 'action', text: t.slice(1, -1) });
           return;
         }
-        const isKnownName = deps.isKnownSpeakerHeader(t, deps.members);
-        const looksLikeName = !t.includes(' ') && t.endsWith(':') && t.length < 30;
-        if (isKnownName || looksLikeName) {
+        if (isSpeakerHeader(t)) {
           flush();
           speaker = t.replace(/:$/, '');
           textLines = [];
-        } else if (speaker) textLines.push(t);
+          notes = [];
+        } else if (speaker) {
+          textLines.push(t);
+          notes.push(...(notesByLine[roundIdx].get(lineIdx) || []));
+        }
       });
       flush();
       if (!deps.labelOpensSegment(round)) blocks.push({ type: 'lull', label: round.label });

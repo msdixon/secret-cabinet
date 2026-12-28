@@ -151,6 +151,26 @@ test('buildAnnotatedTranscript', async t => {
     assert.equal((out.match(/↳ note one/g) || []).length, 1);
   });
 
+  await t.test('#699: a note on the second turn stays there, though the first has none', t2 => {
+    const text = 'Crowley —\nFirst turn.\n\nCrowley —\nSecond turn.\n';
+    const { document, module: Export } = boot(t2, { core: makeCore({ transcriptText: text }) });
+    addEntry(document, { speaker: 'Crowley', text: 'First turn.' });
+    addEntry(document, { speaker: 'Crowley', text: 'Second turn.', note: 'note two', playerTurn: true });
+
+    assert.equal(
+      Export.buildAnnotatedTranscript(),
+      text.replace('Second turn.', 'Second turn.\n  ↳ note two\n  ⟡ played by a human participant, live')
+    );
+  });
+
+  await t.test('#699: a note is not attached to source material that is itself a transcript', t2 => {
+    const source = 'Source material:\nCrowley —\nFrom an earlier night.\n\n';
+    const text = `${source}Crowley —\nTonight.\n`;
+    const { document, module: Export } = boot(t2, { core: makeCore({ transcriptText: text }) });
+    addEntry(document, { speaker: 'Crowley', text: 'Tonight.', note: 'mine' });
+    assert.equal(Export.buildAnnotatedTranscript(), `${source}Crowley —\nTonight.\n  ↳ mine\n`);
+  });
+
   await t.test('ignores an annotated entry whose note is only whitespace', t2 => {
     const { document, module: Export } = boot(t2);
     addEntry(document, { speaker: 'Crowley', text: 'The book is not the point.', note: '   ' });

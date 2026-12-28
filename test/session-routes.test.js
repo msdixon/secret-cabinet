@@ -685,6 +685,51 @@ test('GET /api/sessions/:id/transcript', async t => {
     assert.match(res.body.transcript, /played by a human participant, live/);
   });
 
+  // #699: the weave used to take the first note with a matching speaker name
+  // for every one of that speaker's turns.
+  const TWO_TURNS =
+    'Crowley —\nFirst turn.\n\nBlavatsky —\nA reply.\n\nCrowley —\nSecond turn.\n\n— The fire settles —\n';
+  const weave = (annotations, overrides = {}) => {
+    const dir = makeFixtureDir();
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    store.saveSession(dir, baseSession('s1', { transcriptText: TWO_TURNS, annotations, ...overrides }));
+    const app = fakeApp();
+    registerSessionRoutes(app, makeDeps(dir));
+    const res = fakeRes();
+    app.routes['GET /api/sessions/:id/transcript'](fakeReq({ params: { id: 's1' } }), res);
+    return res.body.transcript;
+  };
+
+  await t.test('#699: a member who speaks twice keeps each note on its own turn', () => {
+    const out = weave([
+      { entryId: 'entry-1', speaker: 'Crowley', note: 'NOTE ONE' },
+      { entryId: 'entry-3', speaker: 'Crowley', note: 'NOTE TWO' },
+    ]);
+    assert.equal(
+      out,
+      TWO_TURNS.replace('First turn.', 'First turn.\n  ↳ NOTE ONE').replace(
+        'Second turn.',
+        'Second turn.\n  ↳ NOTE TWO'
+      )
+    );
+  });
+
+  await t.test('#699: a note on the second turn only appears there and nowhere else', () => {
+    const out = weave([{ entryId: 'entry-3', speaker: 'Crowley', note: 'NOTE TWO' }]);
+    assert.equal(out, TWO_TURNS.replace('Second turn.', 'Second turn.\n  ↳ NOTE TWO'));
+  });
+
+  await t.test('#699: a note is not attached to source material that is itself a transcript', () => {
+    // Reconvening puts an earlier transcript, speaker headers and all, in the entry.
+    const entry = 'Crowley —\nFrom an earlier night.\n';
+    const head = `Source material:\n${entry}\n`;
+    const out = weave([{ entryId: 'entry-1', speaker: 'Crowley', note: 'NOTE ONE' }], {
+      entry,
+      transcriptText: head + TWO_TURNS,
+    });
+    assert.equal(out, head + TWO_TURNS.replace('First turn.', 'First turn.\n  ↳ NOTE ONE'));
+  });
+
   await t.test('#378: an unauthenticated request 404s (not 403) for an unpublished session', () => {
     const dir = makeFixtureDir();
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

@@ -24,6 +24,7 @@ const assert = require('node:assert/strict');
 const { loadPublicModule, assertIdsExistInIndexHtml } = require('./helpers/dom.js');
 const { splitIntoBeats } = require('../public/js/beats.js');
 const { labelOpensSegment } = require('../public/js/record.js');
+const { parseBlocks, placeNotes } = require('../public/js/annotations.js');
 
 // The elements witness.js reaches for by id. Kept in one place so the drift
 // guard below and the fixture can't disagree with each other.
@@ -112,6 +113,9 @@ function makeDeps(overrides = {}) {
     splitIntoBeats,
     // #354: same reasoning -- the real rule, not a stand-in.
     labelOpensSegment,
+    // #699: likewise.
+    parseBlocks,
+    placeNotes,
     ...overrides,
   };
 }
@@ -325,6 +329,47 @@ test('replay: parsing a stored session into playback blocks', async t => {
     const note = document.querySelector('#witness-stage .witness-annotation');
     assert.ok(note, 'annotation should render');
     assert.match(note.textContent, /Sloane MSS/);
+  });
+
+  // #699: replay used to repeat a speaker's first note on every turn.
+  const replayNotes = async (t2, annotations) => {
+    const { document, module: Witness } = boot(t2);
+    await Witness.start(
+      {
+        rounds: [
+          { label: 'Round I', text: 'Crowley\nFirst turn.\n\nBlavatsky\nA reply.' },
+          { label: 'Round II', text: 'Crowley\nSecond turn.' },
+        ],
+        annotations,
+      },
+      makeDeps()
+    );
+    playToEnd(Witness, document);
+    return [...document.querySelectorAll('#witness-stage .transcript-entry')].map(e => [
+      e.querySelector('.speech-text').textContent.trim(),
+      e.querySelector('.witness-annotation')?.textContent || null,
+    ]);
+  };
+
+  await t.test('#699: a member who speaks twice keeps each note on its own turn', async t2 => {
+    const notes = await replayNotes(t2, [
+      { entryId: 'entry-1', speaker: 'Crowley', note: 'NOTE ONE' },
+      { entryId: 'entry-3', speaker: 'Crowley', note: 'NOTE TWO' },
+    ]);
+    assert.deepEqual(notes, [
+      ['First turn.', '↳ NOTE ONE'],
+      ['A reply.', null],
+      ['Second turn.', '↳ NOTE TWO'],
+    ]);
+  });
+
+  await t.test('#699: a note on the second turn only appears there and nowhere else', async t2 => {
+    const notes = await replayNotes(t2, [{ entryId: 'entry-3', speaker: 'Crowley', note: 'NOTE TWO' }]);
+    assert.deepEqual(notes, [
+      ['First turn.', null],
+      ['A reply.', null],
+      ['Second turn.', '↳ NOTE TWO'],
+    ]);
   });
 
   await t.test('alternates bubble sides as the speaker changes, and holds the side when it does not', async t2 => {

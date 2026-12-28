@@ -644,6 +644,7 @@ async function saveAnnotation(textarea) {
       entryId: e.dataset.entryId,
       speaker: e.dataset.speaker,
       note: e.querySelector('.annotation-input')?.value.trim() || '',
+      quote: window.Annotations.quoteOf(e.querySelector('.speech-text')?.textContent), // #699: what places the note later
     }))
     .filter(a => a.note);
   const saved = await fetch(`/api/sessions/${currentSessionId}/annotations`, {
@@ -1806,7 +1807,9 @@ function collectLiveAnnotations() {
   document.querySelectorAll('.transcript-entry.annotated').forEach(e => {
     const note = e.querySelector('.annotation-input')?.value.trim();
     const speaker = e.dataset.speaker;
-    if (note && speaker) result[e.dataset.entryId] = { speaker, note };
+    const { entryId } = e.dataset;
+    const quote = window.Annotations.quoteOf(e.querySelector('.speech-text')?.textContent);
+    if (note && speaker) result[entryId] = { entryId, speaker, note, quote };
   });
   return result;
 }
@@ -1839,6 +1842,9 @@ function witnessDeps() {
     // #354: same convention, for the shared label-placement rule -- see
     // sessionsDeps' identical injection.
     labelOpensSegment: window.Record.labelOpensSegment,
+    // #699: same convention, for which turn each margin note belongs to.
+    parseBlocks: window.Annotations.parseBlocks,
+    placeNotes: window.Annotations.placeNotes,
   };
 }
 
@@ -1850,7 +1856,10 @@ async function startWitness(sessionData) {
   if (!session) {
     if (!currentSessionId) return;
     session = await fetch(`/api/sessions/${currentSessionId}`).then(r => r.json());
-    session.annotations = { ...(session.annotations || {}), ...collectLiveAnnotations() };
+    // Stored notes are an array; key them by entryId so the live copy of a
+    // note replaces the stored one instead of joining it (#699).
+    const stored = Object.fromEntries((session.annotations || []).map(a => [a.entryId, a]));
+    session.annotations = { ...stored, ...collectLiveAnnotations() };
   }
   await window.Witness.start(session, witnessDeps());
 }
