@@ -1,0 +1,1 @@
+Moved the casting, call-metrics/cache-wiring, lull and `runRound` tests out of `test/pipeline.test.js` into `test/pipeline-{casting,core,lull,run-round}.test.js`, with every test carried over unchanged (2,678 → ~1,530 lines). The speaker and director tests still share `pipeline.test.js`. Continues [#629](https://github.com/msdixon/secret-cabinet/issues/629).
