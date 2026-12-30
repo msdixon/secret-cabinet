@@ -1,0 +1,1 @@
+"Show me a sitting" on the empty stage now has a sitting to show: `prompts/library/starters.json` names the published 2026-09-10 Paracelsus sitting ("After me, ye", Bruno, Jung, Ibn Khaldun and Gurdjieff), chosen by Rachel. Generated starters stay deferred, so [#623](https://github.com/msdixon/secret-cabinet/issues/623) stays open.
