@@ -301,7 +301,7 @@ Pick the correct likeness tier per the guide's "Known-vs-unknown likeness" secti
 
 If you're not confident which tier applies, say so in the heading and default to the plain "Character study" tier rather than inventing a likeness anchor that may not exist.
 
-Include one concrete visual distinguishing detail specific to this person's real, documented life or trade — not a generic addition — the way the exemplars use Böhme's cobbler's awl or Paracelsus's sword hilt. Don't invent biographical facts not supported by the biography given.
+Include one concrete visual distinguishing detail specific to this person's real, documented life or trade — not a generic addition — the way the exemplars use Paracelsus's sword hilt. Don't invent biographical facts not supported by the biography given.
 
 STYLE_GUIDE.md:
 ${portraitStyleGuide}

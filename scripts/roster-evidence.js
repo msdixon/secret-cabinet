@@ -56,9 +56,6 @@ const RECORDED_DIFFICULTIES = {
   llull: [
     '[#569](https://github.com/msdixon/secret-cabinet/issues/569) (open): named "to a lesser extent" in the Eckhart/Bruno cluster',
   ],
-  bamba: [
-    '[#474](https://github.com/msdixon/secret-cabinet/issues/474) (closed): reaction set held back at generation time (STYLE_GUIDE.md, 2026-08-29); routed to the generic silhouette',
-  ],
   teresa: [
     '[#538](https://github.com/msdixon/secret-cabinet/issues/538) (closed): baseline portrait in a different visual sub-register than her reaction set',
   ],

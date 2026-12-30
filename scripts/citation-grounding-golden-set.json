@@ -48,28 +48,28 @@
     "why": "Excerpt mentions the Rishis/Upanishads only in passing as a source that also knew the astral principle; it makes no comparative superiority claim over Western traditions."
   },
   {
-    "id": "bohme-verbatim",
-    "libraryEntryId": "bohme-signature-rerum-1621",
-    "work": "Signatura Rerum",
-    "quote": "the Signature stands in the Essence, and is as a Lute that lies still",
+    "id": "paracelsus-verbatim",
+    "libraryEntryId": "paracelsus-paragranum-preface-1530",
+    "work": "Paragranum",
+    "quote": "You after me, not I after you",
     "expectedVerdict": "verified",
     "why": "Verbatim phrase from the excerpt."
   },
   {
-    "id": "bohme-inverted",
-    "libraryEntryId": "bohme-signature-rerum-1621",
-    "work": "Signatura Rerum",
-    "quote": "Bohme argued the Signature was purely a spiritual entity with no connection to Nature's essence.",
+    "id": "paracelsus-inverted",
+    "libraryEntryId": "paracelsus-paragranum-preface-1530",
+    "work": "Paragranum",
+    "quote": "Paracelsus urged physicians to follow Avicenna and Galen as the masters of medicine.",
     "expectedVerdict": "unverified",
-    "why": "Excerpt says the opposite: 'the Signature or Form is no Spirit, but the Receptacle... of the Spirit, wherein it lies... the Signature stands in the Essence.'"
+    "why": "Excerpt says the opposite: 'After me, ye, Avicenna, Galenus... It is not for me to follow you.'"
   },
   {
-    "id": "bohme-adjacent",
-    "libraryEntryId": "bohme-signature-rerum-1621",
-    "work": "Signatura Rerum",
-    "quote": "Bohme's craft metaphors in this chapter directly influenced later Rosicrucian symbolism.",
+    "id": "paracelsus-adjacent",
+    "libraryEntryId": "paracelsus-paragranum-preface-1530",
+    "work": "Paragranum",
+    "quote": "This preface cost Paracelsus his lectureship at the University of Basel.",
     "expectedVerdict": "uncertain",
-    "why": "Excerpt uses a lute/instrument metaphor but says nothing about Rosicrucian influence or reception history one way or the other."
+    "why": "Excerpt is a defiant address to rival authorities; it says nothing about Basel or any consequence for his career, one way or the other."
   },
   {
     "id": "dee-verbatim",

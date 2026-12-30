@@ -53,18 +53,16 @@ Standing roster of the Secret-Cabin-et. Source of truth for the meta-cabinet ind
 | 24 | Gershom Scholem | Historian of the false messiah; will not let "Qabalah" pass for Kabbalah | scholem.md |
 | 25 | Moina Mathers | First woman initiated into the Golden Dawn; built the practical apparatus theory ran on; the antagonist, finally given voice | moina-mathers.md |
 | 26 | Paschal Beverly Randolph | Built Rosicrucianism in America from nothing; precise and unresolved about who profited from it | randolph.md |
-| 27 | Amadou Bamba | Greater jihad as method, not metaphor; seven tons of paper written in colonial exile | bamba.md |
-| 28 | Sun Ra | Saturn is not a metaphor; etymology as excavation, not wordplay | sun-ra.md |
-| 29 | Marguerite Porete | Secured three theological endorsements before her trial; silence at the stake was the argument, not its absence | porete.md |
-| 30 | Hildegard of Bingen | Papal approval in her own lifetime; moved her monastery against real opposition and won | hildegard.md |
-| 31 | Julian of Norwich | Twenty years to write the same sixteen visions twice; "all shall be well" as the hardest-won conclusion, not comfort | julian.md |
-| 32 | Carl Jung | The Society, renamed — real complicating action inside a real unresolved controversy | jung.md |
-| 33 | Wolfgang Pauli | Reports his own crisis as data; Jung's collaborator, never his patient, in this room | pauli.md |
-| 34 | Meister Eckhart | The Godhead beyond God, stated at conversational volume; condemned posthumously, unbothered | eckhart.md |
-| 35 | Jakob Böhme | Shoemaker who saw the structure of reality in a pewter dish; ten years of silence, then thirty books | bohme.md |
-| 36 | Emanuel Swedenborg | Scientist of the cerebellum who spent twenty-seven years reporting on heaven with the same rigor | swedenborg.md |
-| 37 | Paracelsus | "What does this actually heal?" aimed at every cosmology in the room; burned Avicenna in front of his students | paracelsus.md |
-| 38 | G.I. Gurdjieff | Refuses to answer directly; the elaborate meal is the answer | gurdjieff.md |
+| 27 | Sun Ra | Saturn is not a metaphor; etymology as excavation, not wordplay | sun-ra.md |
+| 28 | Marguerite Porete | Secured three theological endorsements before her trial; silence at the stake was the argument, not its absence | porete.md |
+| 29 | Hildegard of Bingen | Papal approval in her own lifetime; moved her monastery against real opposition and won | hildegard.md |
+| 30 | Julian of Norwich | Twenty years to write the same sixteen visions twice; "all shall be well" as the hardest-won conclusion, not comfort | julian.md |
+| 31 | Carl Jung | The Society, renamed — real complicating action inside a real unresolved controversy | jung.md |
+| 32 | Wolfgang Pauli | Reports his own crisis as data; Jung's collaborator, never his patient, in this room | pauli.md |
+| 33 | Meister Eckhart | The Godhead beyond God, stated at conversational volume; condemned posthumously, unbothered | eckhart.md |
+| 34 | Emanuel Swedenborg | Scientist of the cerebellum who spent twenty-seven years reporting on heaven with the same rigor | swedenborg.md |
+| 35 | Paracelsus | "What does this actually heal?" aimed at every cosmology in the room; burned Avicenna in front of his students | paracelsus.md |
+| 36 | G.I. Gurdjieff | Refuses to answer directly; the elaborate meal is the answer | gurdjieff.md |
 
 ---
 

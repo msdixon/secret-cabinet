@@ -104,7 +104,6 @@ const PASS_TURN_CREDIT = 0.5;
 const LENGTH_TENDENCY_OVERRIDES = {
   'al-hallaj': 'terse',
   arabi: 'terse',
-  bohme: 'expansive',
   bruno: 'expansive',
   crowley: 'terse',
   'dion-fortune': 'expansive',
