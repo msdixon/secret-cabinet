@@ -1,6 +1,6 @@
 # Roster Evidence Report
 
-[#650](https://github.com/msdixon/secret-cabinet/issues/650) step 1: per-member usage and groundability facts for the 38-member roster. **Facts only** — no ranking, no recommendation, no representation assessment (that is step 2, the project owner's). Members appear in `docs/MANIFEST.md` order.
+[#650](https://github.com/msdixon/secret-cabinet/issues/650) step 1: per-member usage and groundability facts for the 36-member roster. **Facts only** — no ranking, no recommendation, no representation assessment (that is step 2, the project owner's). Members appear in `docs/MANIFEST.md` order.
 
 ## Sample and caveats — read first
 
@@ -41,18 +41,16 @@
 | 24 | Gershom Scholem | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 0 |
 | 25 | Moina Mathers | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 0 |
 | 26 | Paschal Beverly Randolph | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 0 |
-| 27 | Amadou Bamba | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 0 |
-| 28 | Sun Ra | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 1 |
-| 29 | Marguerite Porete | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 1 |
-| 30 | Hildegard of Bingen | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 1 |
-| 31 | Julian of Norwich | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 1 |
-| 32 | Carl Jung | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 2 |
-| 33 | Wolfgang Pauli | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 0 |
-| 34 | Meister Eckhart | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 1 |
-| 35 | Jakob Böhme | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 0 |
-| 36 | Emanuel Swedenborg | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 0 |
-| 37 | Paracelsus | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 1 |
-| 38 | G.I. Gurdjieff | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 2 |
+| 27 | Sun Ra | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 1 |
+| 28 | Marguerite Porete | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 1 |
+| 29 | Hildegard of Bingen | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 1 |
+| 30 | Julian of Norwich | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 1 |
+| 31 | Carl Jung | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 2 |
+| 32 | Wolfgang Pauli | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 0 |
+| 33 | Meister Eckhart | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 1 |
+| 34 | Emanuel Swedenborg | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 0 |
+| 35 | Paracelsus | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 1 |
+| 36 | G.I. Gurdjieff | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 2 |
 
 ## (b) Library excerpt coverage and (c) grounding eval coverage
 
@@ -86,18 +84,16 @@
 | 24 | Gershom Scholem | 1 | 0 | fair-use×1 | 1 | 160 | 0 (0/0/0) |
 | 25 | Moina Mathers | 1 | 0 | public-domain×1 | 0 | 584 | 0 (0/0/0) |
 | 26 | Paschal Beverly Randolph | 1 | 0 | public-domain×1 | 0 | 251 | 0 (0/0/0) |
-| 27 | Amadou Bamba | 1 | 0 | fair-use×1 | 1 | 95 | 0 (0/0/0) |
-| 28 | Sun Ra | 1 | 0 | fair-use×1 | 0 | 106 | 0 (0/0/0) |
-| 29 | Marguerite Porete | 1 | 0 | public-domain×1 | 1 | 434 | 0 (0/0/0) |
-| 30 | Hildegard of Bingen | 1 | 0 | public-domain×1 | 1 | 301 | 0 (0/0/0) |
-| 31 | Julian of Norwich | 1 | 2 | public-domain×1 | 1 | 261 | 0 (0/0/0) |
-| 32 | Carl Jung | 1 | 1 | public-domain×1 | 1 | 214 | 0 (0/0/0) |
-| 33 | Wolfgang Pauli | 1 | 0 | fair-use×1 | 1 | 88 | 0 (0/0/0) |
-| 34 | Meister Eckhart | 1 | 0 | public-domain×1 | 1 | 140 | 0 (0/0/0) |
-| 35 | Jakob Böhme | 2 | 0 | public-domain×2 | 2 | 402 | 3 (1/1/1) |
-| 36 | Emanuel Swedenborg | 2 | 0 | public-domain×2 | 2 | 492 | 0 (0/0/0) |
-| 37 | Paracelsus | 1 | 0 | public-domain×1 | 1 | 117 | 0 (0/0/0) |
-| 38 | G.I. Gurdjieff | 1 | 0 | fair-use×1 | 0 | 221 | 0 (0/0/0) |
+| 27 | Sun Ra | 1 | 0 | fair-use×1 | 0 | 106 | 0 (0/0/0) |
+| 28 | Marguerite Porete | 1 | 0 | public-domain×1 | 1 | 434 | 0 (0/0/0) |
+| 29 | Hildegard of Bingen | 1 | 0 | public-domain×1 | 1 | 301 | 0 (0/0/0) |
+| 30 | Julian of Norwich | 1 | 2 | public-domain×1 | 1 | 261 | 0 (0/0/0) |
+| 31 | Carl Jung | 1 | 1 | public-domain×1 | 1 | 214 | 0 (0/0/0) |
+| 32 | Wolfgang Pauli | 1 | 0 | fair-use×1 | 1 | 88 | 0 (0/0/0) |
+| 33 | Meister Eckhart | 1 | 0 | public-domain×1 | 1 | 140 | 0 (0/0/0) |
+| 34 | Emanuel Swedenborg | 2 | 0 | public-domain×2 | 2 | 492 | 0 (0/0/0) |
+| 35 | Paracelsus | 1 | 0 | public-domain×1 | 1 | 117 | 3 (1/1/1) |
+| 36 | G.I. Gurdjieff | 1 | 0 | fair-use×1 | 0 | 221 | 0 (0/0/0) |
 
 ## (d) Portrait facts and recorded sourcing/portrait difficulties
 
@@ -131,19 +127,17 @@ Tier is the project's own label from `public/portraits/*-PROMPTS.md` (see STYLE_
 | 24 | Gershom Scholem | Photographed | no | yes | [#558](https://github.com/msdixon/secret-cabinet/issues/558): regrounded from a photo (fixed) |
 | 25 | Moina Mathers | Photographed | no | yes | — |
 | 26 | Paschal Beverly Randolph | Photographed | yes | yes | — |
-| 27 | Amadou Bamba | Photographed | no | no | [#474](https://github.com/msdixon/secret-cabinet/issues/474) (closed): reaction set held back at generation time (STYLE_GUIDE.md, 2026-08-29); routed to the generic silhouette |
-| 28 | Sun Ra | Photographed | yes | yes | — |
-| 29 | Marguerite Porete | Character study | no | yes | — |
-| 30 | Hildegard of Bingen | Character study | no | yes | — |
-| 31 | Julian of Norwich | Character study | no | yes | — |
-| 32 | Carl Jung | Photographed | no | yes | — |
-| 33 | Wolfgang Pauli | Photographed | yes | yes | [#558](https://github.com/msdixon/secret-cabinet/issues/558): regrounded from a photo (fixed) |
-| 34 | Meister Eckhart | Character study | no | yes | [#569](https://github.com/msdixon/secret-cabinet/issues/569) (open): deferred distinctiveness cluster with Bruno (and Llull to a lesser extent) |
-| 35 | Jakob Böhme | Character study | no | yes | — |
-| 36 | Emanuel Swedenborg | Character study | no | yes | — |
-| 37 | Paracelsus | Character study | no | yes | — |
-| 38 | G.I. Gurdjieff | Photographed | no | yes | — |
+| 27 | Sun Ra | Photographed | yes | yes | — |
+| 28 | Marguerite Porete | Character study | no | yes | — |
+| 29 | Hildegard of Bingen | Character study | no | yes | — |
+| 30 | Julian of Norwich | Character study | no | yes | — |
+| 31 | Carl Jung | Photographed | no | yes | — |
+| 32 | Wolfgang Pauli | Photographed | yes | yes | [#558](https://github.com/msdixon/secret-cabinet/issues/558): regrounded from a photo (fixed) |
+| 33 | Meister Eckhart | Character study | no | yes | [#569](https://github.com/msdixon/secret-cabinet/issues/569) (open): deferred distinctiveness cluster with Bruno (and Llull to a lesser extent) |
+| 34 | Emanuel Swedenborg | Character study | no | yes | — |
+| 35 | Paracelsus | Character study | no | yes | — |
+| 36 | G.I. Gurdjieff | Photographed | no | yes | — |
 
 ---
 
-_Generated by scripts/roster-evidence.js from 0 session(s), 46 library entries and 18 golden-set items. Read-only; changes no member, character file, portrait or MANIFEST row._
+_Generated by scripts/roster-evidence.js from 0 session(s), 43 library entries and 18 golden-set items. Read-only; changes no member, character file, portrait or MANIFEST row._

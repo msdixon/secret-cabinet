@@ -286,15 +286,6 @@
     "voiceId": "SOYHLrjzK2X1ezoPC6cr"
   },
   {
-    "id": "bamba",
-    "name": "Amadou Bamba",
-    "file": "bamba.md",
-    "glyph": "✵",
-    "voiceId": "cjVigY5qzO86Huf0OWal",
-    "voiceGender": "male",
-    "voiceDemeanor": "stately"
-  },
-  {
     "id": "sun-ra",
     "name": "Sun Ra",
     "file": "sun-ra.md",
@@ -363,19 +354,6 @@
     "voiceDemeanor": "stately",
     "voiceAccent": "german",
     "voiceId": "A9evEp8yGjv4c3WsIKuY"
-  },
-  {
-    "id": "bohme",
-    "name": "Jakob Böhme",
-    "file": "bohme.md",
-    "aliases": [
-      "Behmen"
-    ],
-    "glyph": "🜂",
-    "voiceGender": "male",
-    "voiceDemeanor": "grounded",
-    "voiceAccent": "german",
-    "voiceId": "GROMoQXjD2D16z0prfB1"
   },
   {
     "id": "swedenborg",

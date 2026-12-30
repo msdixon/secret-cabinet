@@ -66,7 +66,7 @@ test('lengthTendencyOf', async t => {
   // than the pre-#512 'expansive' seed.
   await t.test('returns the derived tendency for a terse and an expansive member', () => {
     assert.equal(lengthTendencyOf('crowley'), 'terse');
-    assert.equal(lengthTendencyOf('bohme'), 'expansive');
+    assert.equal(lengthTendencyOf('bruno'), 'expansive');
   });
 
   await t.test('defaults to medium for everyone in the interquartile middle, and for an unknown id', () => {
@@ -172,10 +172,10 @@ test('pickNextSpeaker', async t => {
   });
 
   await t.test('expansive voices are favoured while there is budget to spend', () => {
-    // bohme is derived 'expansive' (see the lengthTendencyOf test above);
+    // bruno is derived 'expansive' (see the lengthTendencyOf test above);
     // scholem is 'medium'.
-    const share = shareOf('bohme', {
-      pool: ['bohme', 'scholem'],
+    const share = shareOf('bruno', {
+      pool: ['bruno', 'scholem'],
       spokenCounts: counts([]),
       lastSpeakerId: null,
       remainingBudget: 500,
@@ -186,13 +186,13 @@ test('pickNextSpeaker', async t => {
 
   await t.test('below the low-budget threshold that preference inverts, so the round can close', () => {
     const args = {
-      pool: ['bohme', 'scholem'],
+      pool: ['bruno', 'scholem'],
       spokenCounts: counts([]),
       lastSpeakerId: null,
       remainingBudget: 100, // < LOW_BUDGET_WORDS (120)
     };
     // 1.35 * 0.4 = 0.54, against a medium voice's 1 * PRIORITY_RANK_DECAY
-    const share = shareOf('bohme', args);
+    const share = shareOf('bruno', args);
     assert.ok(Math.abs(share - 0.403) < 0.01, `low-budget expansive share was ${share}`);
     assert.ok(share < shareOf('scholem', args), 'terse-ish voices should win on a thin budget');
   });

@@ -264,7 +264,10 @@ window.LodgeScene = (function () {
   // character-study likeness portraits and reaction sets unchanged. His own
   // baseline portrait (bamba.png) is also unaffected -- only scoped to
   // reactions, per Rachel's original call.
-  const NON_LIKENESS_REACTION_MEMBERS = new Set(['bamba']);
+  // #650: Bamba has since left the roster entirely (Rachel, 2026-12-30), so
+  // the set is empty. The mechanism stays for any future member who needs
+  // the same restraint.
+  const NON_LIKENESS_REACTION_MEMBERS = new Set([]);
 
   // #357: fire state. fireLevel is the value actually applied to lights/
   // flames each frame, eased toward fireTargetLevel rather than snapping --
